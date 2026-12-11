@@ -1,0 +1,10 @@
+{
+ "id": "372927f1",
+ "to": "447572221612",
+ "label": "queue test (self)",
+ "send_at": "2026-10-19T22:05+01:00",
+ "text": "Test from the GFX send queue. Scheduled messages are working. You can delete this.",
+ "queued_at": "2026-10-19T22:05:41+01:00",
+ "sent_at": "2026-10-19T22:05:42+01:00",
+ "bridge": "Message sent to 447572221612"
+}

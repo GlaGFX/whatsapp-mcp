@@ -56,6 +56,11 @@ func autoDownloadMediaEnabled() bool {
 var fullHistoryPairFlag = flag.Bool("full-history-pair", false,
 	"Request full history at pair time (only effective when re-pairing; no-op for existing sessions)")
 
+// pairPhoneFlag links by 8-character code instead of QR (WhatsApp > Linked
+// devices > Link with phone number instead). International format, no "+".
+var pairPhoneFlag = flag.String("pair-phone", "",
+	"Pair with a phone-number link code instead of a QR code (e.g. 447700900123)")
+
 const whatsmeowDBPath = "store/whatsapp.db"
 
 // getEnvBool reads a boolean env var with a default.
@@ -3186,8 +3191,22 @@ func main() {
 			}
 
 			// Print QR codes for pairing with the phone.
+			pairCodeRequested := false
 			switch renderPairingQRCodes(qrChan, os.Stdout, func(code string, w io.Writer) {
-				qrterminal.GenerateHalfBlock(code, qrterminal.L, w)
+				if *pairPhoneFlag == "" {
+					qrterminal.GenerateHalfBlock(code, qrterminal.L, w)
+					return
+				}
+				if pairCodeRequested {
+					return
+				}
+				pairCodeRequested = true
+				linkCode, pairErr := client.PairPhone(ctx, *pairPhoneFlag, true, whatsmeow.PairClientChrome, "Chrome (Linux)")
+				if pairErr != nil {
+					logger.Errorf("Failed to request pairing code: %v", pairErr)
+					return
+				}
+				_, _ = fmt.Fprintf(w, "\nPAIRING CODE: %s\n", linkCode)
 			}) {
 			case pairingQRSucceeded:
 				connected <- true
