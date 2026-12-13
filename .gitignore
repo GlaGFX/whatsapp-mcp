@@ -53,3 +53,11 @@ build/
 .coverage
 htmlcov/
 /store
+
+# Scheduled send queue (send-queue/waq.py, GlaGFX fork). Its runtime state
+# holds recipient phone numbers and message text: the pending/, sending/,
+# sent/, failed/ and held/ folders, the .lock file and queue.log. Only code
+# and docs in send-queue/ are tracked; everything else there is ignored.
+send-queue/*
+!send-queue/*.py
+!send-queue/*.md
